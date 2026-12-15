@@ -14,7 +14,7 @@ A modern, premium, enterprise-grade website built for **Anatech Data Labs** — 
   2. **E-Commerce Omnichannel Dashboard (Tableau)**: GMV velocity, cart abandonment mitigation, and category merchandising breakdown.
   3. **Corporate Finance Cockpit (Qlik Sense)**: In-memory EBITDA forecasting, free cash flow tracking, and working capital governance.
   4. **Pharmacy Operations & AI Copilot**: Prescription fulfillment metrics, drug stockout prevention, and an interactive embedded **RxClinical AI Chatbot**.
-- **Animated KPI Counters**: Smooth cubic-eased intersection counters for `50+ Projects Delivered`, `20+ Happy Clients`, `99% Satisfaction`, and `10M+ Records Processed`.
+- **Animated KPI Counters**: Smooth cubic-eased intersection counters for `6+ Projects Delivered`, `6+ Happy Clients`, `99% Satisfaction`, and `10M+ Records Processed`.
 - **Anatech AI Advisor Chatbot**: Floating conversational assistant providing instant recommendations on Power BI vs Tableau, Cloud Data Migration, Automation ROI, and booking consultation calls.
 - **Interactive Booking & Contact System**:
   - Direct appointment scheduler with calendar dates, time-window selection, and instant confirmation.

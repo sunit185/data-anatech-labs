@@ -457,13 +457,16 @@ function initDashboardCarousel() {
       }
     });
 
-    // Update tabs
+    // Update tabs (scroll horizontally inside the tab bar ONLY, never scroll the main page)
     tabBtns.forEach((btn) => {
       const btnIdx = parseInt(btn.getAttribute('data-slide-index'), 10);
       if (btnIdx === currentSlide) {
         btn.classList.add('active');
-        // Auto scroll tab into view horizontally on mobile
-        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        const scroller = btn.parentElement;
+        if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+          const targetLeft = btn.offsetLeft - (scroller.clientWidth / 2) + (btn.offsetWidth / 2);
+          scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
       } else {
         btn.classList.remove('active');
       }
@@ -578,10 +581,15 @@ function initDashboardCarousel() {
     resetAutoPlay();
   }, { passive: true });
 
-  // Autoplay function (every 8 seconds, pauses on hover / touch)
+  // Autoplay function (every 8 seconds, pauses on hover / touch or when scrolled out of view)
   function startAutoPlay() {
     stopAutoPlay();
     autoPlayTimer = setInterval(() => {
+      if (container) {
+        const rect = container.getBoundingClientRect();
+        const isCarouselVisible = rect.bottom > 0 && rect.top < window.innerHeight;
+        if (!isCarouselVisible) return;
+      }
       setSlide(currentSlide + 1);
     }, 8000);
   }
