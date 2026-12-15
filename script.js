@@ -418,7 +418,7 @@ function initPharmacyChart() {
   });
 }
 
-/* 3.5 Dashboard Carousel Slider Controller */
+/* 3.5 Dashboard Carousel Slider Controller (Manual Navigation Only - No Autoplay) */
 function initDashboardCarousel() {
   const track = document.getElementById('dashboardCarouselTrack');
   const slides = document.querySelectorAll('.dashboard-slide');
@@ -429,22 +429,13 @@ function initDashboardCarousel() {
   const sidePrevBtn = document.getElementById('carouselSidePrevBtn');
   const sideNextBtn = document.getElementById('carouselSideNextBtn');
   const activeLabel = document.getElementById('carouselActiveIndicator');
-  const container = document.querySelector('.dashboard-carousel-container');
 
   if (!track || slides.length === 0) return;
 
   let currentSlide = 0;
-  let autoPlayTimer = null;
   const totalSlides = slides.length;
 
-  const slideTitles = [
-    'Dashboard 1 of 4: Power BI • Sales & Marketing',
-    'Dashboard 2 of 4: Tableau • E-Commerce & Retail',
-    'Dashboard 3 of 4: Qlik Sense • Corporate Finance',
-    'Dashboard 4 of 4: Pharmacy Operations & AI Copilot'
-  ];
-
-  function setSlide(index) {
+  function setSlide(index, scrollTab = true) {
     currentSlide = (index + totalSlides) % totalSlides;
     track.style.transform = `translateX(-${currentSlide * 100}%)`;
 
@@ -457,15 +448,17 @@ function initDashboardCarousel() {
       }
     });
 
-    // Update tabs (scroll horizontally inside the tab bar ONLY, never scroll the main page)
+    // Update tabs (scroll horizontally inside the tab bar ONLY on user interaction)
     tabBtns.forEach((btn) => {
       const btnIdx = parseInt(btn.getAttribute('data-slide-index'), 10);
       if (btnIdx === currentSlide) {
         btn.classList.add('active');
-        const scroller = btn.parentElement;
-        if (scroller && scroller.scrollWidth > scroller.clientWidth) {
-          const targetLeft = btn.offsetLeft - (scroller.clientWidth / 2) + (btn.offsetWidth / 2);
-          scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        if (scrollTab) {
+          const scroller = btn.parentElement;
+          if (scroller && scroller.scrollWidth > scroller.clientWidth) {
+            const targetLeft = btn.offsetLeft - (scroller.clientWidth / 2) + (btn.offsetWidth / 2);
+            scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+          }
         }
       } else {
         btn.classList.remove('active');
@@ -496,7 +489,6 @@ function initDashboardCarousel() {
           } catch (e) {}
         }
       });
-      if (window.lucide) window.lucide.createIcons();
     }, 150);
   }
 
@@ -504,13 +496,11 @@ function initDashboardCarousel() {
   const handlePrev = (e) => {
     if (e) e.preventDefault();
     setSlide(currentSlide - 1);
-    resetAutoPlay();
   };
 
   const handleNext = (e) => {
     if (e) e.preventDefault();
     setSlide(currentSlide + 1);
-    resetAutoPlay();
   };
 
   if (prevBtn) prevBtn.addEventListener('click', handlePrev);
@@ -525,7 +515,6 @@ function initDashboardCarousel() {
       const idx = parseInt(btn.getAttribute('data-slide-index'), 10);
       if (!isNaN(idx)) {
         setSlide(idx);
-        resetAutoPlay();
       }
     });
   });
@@ -537,7 +526,6 @@ function initDashboardCarousel() {
       const idx = parseInt(dot.getAttribute('data-slide-index'), 10);
       if (!isNaN(idx)) {
         setSlide(idx);
-        resetAutoPlay();
       }
     });
   });
@@ -561,7 +549,6 @@ function initDashboardCarousel() {
   let startX = 0;
   let startY = 0;
   track.addEventListener('touchstart', (e) => {
-    stopAutoPlay();
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
   }, { passive: true });
@@ -578,42 +565,10 @@ function initDashboardCarousel() {
         setSlide(currentSlide - 1);
       }
     }
-    resetAutoPlay();
   }, { passive: true });
 
-  // Autoplay function (every 8 seconds, pauses on hover / touch or when scrolled out of view)
-  function startAutoPlay() {
-    stopAutoPlay();
-    autoPlayTimer = setInterval(() => {
-      if (container) {
-        const rect = container.getBoundingClientRect();
-        const isCarouselVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-        if (!isCarouselVisible) return;
-      }
-      setSlide(currentSlide + 1);
-    }, 8000);
-  }
-
-  function stopAutoPlay() {
-    if (autoPlayTimer) {
-      clearInterval(autoPlayTimer);
-      autoPlayTimer = null;
-    }
-  }
-
-  function resetAutoPlay() {
-    stopAutoPlay();
-    startAutoPlay();
-  }
-
-  if (container) {
-    container.addEventListener('mouseenter', stopAutoPlay);
-    container.addEventListener('mouseleave', startAutoPlay);
-  }
-
-  // Initialize first slide state
-  setSlide(0);
-  startAutoPlay();
+  // Initialize first slide state (no autoplay, no auto-scroll)
+  setSlide(0, false);
 }
 
 function escapeHtml(str) {
